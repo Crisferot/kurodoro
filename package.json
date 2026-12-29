@@ -1,0 +1,116 @@
+{
+  "name": "kurodoro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kurodoro - Widget flotante de Pomodoro con gatito negro artesanal",
+  "author": "Crisferot",
+  "homepage": "https://github.com/Crisferot/kurodoro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Crisferot/kurodoro.git"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "bake": "python scripts/bake_paper.py && electron scripts/bake_sprites.js && python scripts/pack_sprites.py",
+    "icons": "python generate_icons.py",
+    "dist:win": "electron-builder --win nsis --x64 --arm64",
+    "dist:win:x64": "electron-builder --win nsis --x64",
+    "dist:win:arm64": "electron-builder --win nsis --arm64",
+    "dist:mac": "electron-builder --mac dmg --universal"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.crisferot.kurodoro",
+    "productName": "Kurodoro",
+    "copyright": "Copyright (c) 2026 Crisferot",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "scripts/strip_locales.js",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "assets/baked/**/*",
+      "assets/fonts/**/*",
+      "assets/cat-app.ico",
+      "assets/cat-app.icns",
+      "assets/cat-idle.png",
+      "assets/cat-work.png",
+      "assets/cat-flow.png",
+      "assets/cat-rest.png"
+    ],
+    "win": {
+      "icon": "assets/cat-app.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Kurodoro-Windows-${arch}.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kurodoro",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": true,
+      "installerIcon": "assets/cat-app.ico",
+      "uninstallerIcon": "assets/cat-app.ico",
+      "installerHeaderIcon": "assets/cat-app.ico"
+    },
+    "mac": {
+      "icon": "assets/cat-app.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "Kurodoro-macOS-Universal.dmg",
+      "darkModeSupport": true,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "title": "Instalar Kurodoro",
+      "contents": [
+        {
+          "x": 140,
+          "y": 170
+        },
+        {
+          "x": 400,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Crisferot",
+        "repo": "kurodoro"
+      }
+    ]
+  }
+}

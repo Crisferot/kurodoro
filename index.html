@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="es" data-dark="false" data-clean="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline';">
+  <title>Kurodoro</title>
+  <link rel="preload" as="image" href="./assets/baked/paper-light.webp">
+  <link rel="preload" as="image" href="./assets/baked/scenes/idle-full-light.webp">
+  <link rel="preload" as="image" href="./assets/baked/chalk-alpha.png">
+  <script>
+    if (window.gatitoBridge && window.gatitoBridge.isNative) {
+      document.documentElement.classList.add("is-native-widget");
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Gaegu Clock Mono";
+      src: url("./assets/fonts/GaeguClockMono.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --font-sans: ui-rounded, -apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      --font-clock: "Gaegu Clock Mono", ui-monospace, monospace;
+
+      --paper: #F5F2EA;
+      --surface: #EAE6DC;
+      --ink: #161614;
+      --ink-muted: rgba(22, 22, 20, 0.58);
+      --ink-subtle: rgba(22, 22, 20, 0.12);
+      --on-accent: #FAF8F2;
+      --yellow: #F5C836;
+      --art-blend: multiply;
+    }
+
+    :root[data-dark="true"] {
+      --paper: #1C1C1A;
+      --surface: #121210;
+      --ink: #F4F1E9;
+      --ink-muted: rgba(244, 241, 233, 0.60);
+      --ink-subtle: rgba(244, 241, 233, 0.13);
+      --on-accent: #161614;
+      --yellow: #F7CE3E;
+      --art-blend: normal;
+    }
+
+    :root[data-clean="true"] {
+      --paper: #FAF9F6;
+      --surface: #EFECE6;
+    }
+
+    :root[data-clean="true"][data-dark="true"] {
+      --paper: #1D1D1B;
+      --surface: #121210;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--surface);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Transparencia real de ventana en Windows y macOS (BUG-003) */
+    :root.is-native-widget,
+    :root.is-native-widget body {
+      background: transparent !important;
+    }
+
+    .stage-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: transparent;
+    }
+
+    body.is-mini .stage-shell {
+      padding: 12px;
+    }
+
+    /* Tarjeta organica asimetrica con textura de papel algodon pre-horneada (1 capa en vez de 7 mascaras PNG) */
+    .shelf-card {
+      position: relative;
+      width: 324px;
+      height: 396px;
+      max-width: 100%;
+      max-height: 100%;
+      background-color: var(--paper);
+      background-image: url("./assets/baked/paper-light.webp");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 14px 14px 30px 30px;
+      box-shadow: 0 8px 18px rgba(10, 10, 9, 0.22), 0 2px 5px rgba(10, 10, 9, 0.10);
+      display: flex;
+      flex-direction: column;
+      contain: layout style;
+      transition: background-color 140ms ease, color 140ms ease, border-radius 140ms ease;
+    }
+
+    :root[data-dark="true"] .shelf-card {
+      background-image: url("./assets/baked/paper-dark.webp");
+    }
+
+    :root[data-clean="true"] .shelf-card {
+      background-image: none;
+      border-radius: 20px;
+      border: 1.5px solid rgba(22, 22, 20, 0.18);
+    }
+
+    :root[data-clean="true"][data-dark="true"] .shelf-card {
+      border-color: rgba(244, 241, 233, 0.18);
+    }
+
+    :root.is-native-widget .shelf-card {
+      width: 100%;
+      height: 100%;
+    }
+
+    body.is-mini .shelf-card {
+      border-radius: 14px 14px 24px 24px;
+      cursor: pointer;
+    }
+
+    :root[data-clean="true"] body.is-mini .shelf-card {
+      border-radius: 18px;
+    }
+
+    body.is-mini:not(.is-native-body) .shelf-card {
+      width: 240px;
+      height: 88px;
+    }
+
+    /* Unico canvas pre-horneado para marcos tiza, divisor y puntitos (0 SVG masks, 0 DOM mutations) */
+    .chalk-canvas {
+      pointer-events: none;
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      z-index: 14;
+    }
+
+    .drag-zone {
+      cursor: grab;
+    }
+
+    .drag-zone:active {
+      cursor: grabbing;
+    }
+
+    .drag-zone button,
+    .drag-zone input,
+    .drag-zone label {
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 22px 16px;
+      text-align: center;
+    }
+
+    body.is-mini .card-inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px 6px 10px;
+      gap: 8px;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 26px;
+      flex-shrink: 0;
+      cursor: grab;
+    }
+
+    .top-bar:active {
+      cursor: grabbing;
+    }
+
+    body.is-mini .top-bar {
+      display: none;
+    }
+
+    .top-left-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0.42;
+      transition: opacity 150ms ease;
+    }
+
+    .shelf-card:hover .top-left-tools,
+    .shelf-card:focus-within .top-left-tools {
+      opacity: 1;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 140ms ease, background-color 140ms ease, opacity 160ms ease, transform 120ms ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--ink);
+      background: var(--ink-subtle);
+    }
+
+    .icon-btn.is-active {
+      color: var(--ink);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .hover-close-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(22, 22, 20, 0.09);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      transition: opacity 160ms ease, transform 160ms ease, background-color 140ms ease;
+    }
+
+    :root[data-dark="true"] .hover-close-btn {
+      background: rgba(244, 241, 233, 0.12);
+    }
+
+    .shelf-card:hover .hover-close-btn,
+    .shelf-card:focus-within .hover-close-btn {
+      opacity: 0.78;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .hover-close-btn:hover {
+      opacity: 1 !important;
+      background: rgba(22, 22, 20, 0.18);
+    }
+
+    :root[data-dark="true"] .hover-close-btn:hover {
+      background: rgba(244, 241, 233, 0.24);
+    }
+
+    .hover-close-btn svg {
+      width: 13px;
+      height: 13px;
+      pointer-events: none;
+    }
+
+    .native-only {
+      display: none;
+    }
+
+    :root.is-native-widget .native-only {
+      display: inline-flex;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Escenario del gatito con spritesheet WebP 2x HiDPI (0 feTurbulence en vivo) */
+    .cat-stage {
+      width: 184px;
+      height: 142px;
+      flex-shrink: 0;
+      margin: -2px auto -6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    body.is-mini .cat-stage {
+      width: 78px;
+      height: 66px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .cat-btn {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .cat-art {
+      width: 208px;
+      height: 166px;
+      margin: -12px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    body.is-mini .cat-art {
+      width: 94px;
+      height: 82px;
+      margin: -8px;
+    }
+
+    .center-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body.is-mini .center-stack {
+      width: auto;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .clock-btn {
+      position: relative;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-clock);
+      font-size: 3.3rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .clock-btn:hover {
+      background: var(--ink-subtle);
+    }
+
+    #timer-digits {
+      display: inline-block;
+      width: 6.1ch;
+      height: 1.04em;
+      text-align: center;
+      contain: strict;
+    }
+
+    body.is-mini .clock-btn {
+      font-size: 2.15rem;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    body.is-mini.state-flow .clock-btn {
+      font-size: 1.98rem;
+      padding: 4px 8px;
+    }
+
+    .cycle-dots {
+      margin-top: 6px;
+      width: 64px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    body.is-mini .cycle-dots {
+      display: none;
+    }
+
+    .dashed-rule-wrap {
+      width: 100%;
+      height: 10px;
+      margin: 12px 0 12px;
+      flex-shrink: 0;
+    }
+
+    :root[data-clean="true"] .dashed-rule-wrap {
+      height: 0;
+      border-top: 1.5px dashed var(--ink-muted);
+      opacity: 0.35;
+      margin: 14px 0;
+    }
+
+    body.is-mini .dashed-rule-wrap {
+      display: none;
+    }
+
+    .cta-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    body.is-mini .cta-row {
+      display: none;
+    }
+
+    .pill-cta {
+      position: relative;
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 999px;
+      background-color: var(--ink);
+      color: var(--on-accent);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .pill-cta:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-cta:active {
+      transform: translateY(0);
+    }
+
+    .pill-icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    :root[data-clean="true"] .pill-icon-btn {
+      border: 1.5px solid var(--ink-muted);
+    }
+
+    .pill-icon-btn:hover {
+      background: var(--ink-subtle);
+      transform: translateY(-1px);
+    }
+
+    .pill-icon-btn:active {
+      transform: translateY(0);
+    }
+
+    .pill-icon-btn.is-flow-lit {
+      background: var(--yellow);
+      color: #161614;
+    }
+
+    .pill-icon-btn > svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .pill-secondary {
+      position: relative;
+      min-height: 36px;
+      padding: 7px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms ease;
+    }
+
+    :root[data-clean="true"] .pill-secondary {
+      border: 1.5px solid var(--ink-muted);
+    }
+
+    .pill-secondary:hover {
+      background: var(--ink-subtle);
+    }
+
+    .tokens-row {
+      margin-top: auto;
+      padding-top: 14px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    body.is-mini .tokens-row {
+      display: none;
+    }
+
+    .token-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    :root[data-clean="true"] .token-group {
+      border: 1px solid rgba(22, 22, 20, 0.22);
+    }
+
+    :root[data-clean="true"][data-dark="true"] .token-group {
+      border-color: rgba(244, 241, 233, 0.24);
+    }
+
+    .token-btn {
+      position: relative;
+      z-index: 2;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .token-btn:hover {
+      color: var(--ink);
+    }
+
+    .token-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--on-accent);
+    }
+
+    .token-btn svg {
+      width: 13px;
+      height: 13px;
+      pointer-events: none;
+    }
+
+    .token-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--yellow);
+      border: 1px solid rgba(22, 22, 20, 0.35);
+      flex-shrink: 0;
+    }
+
+    .token-swatch-clean {
+      background: var(--paper);
+      border: 1.3px solid currentColor;
+    }
+
+    .settings-drawer {
+      position: absolute;
+      inset: 14px;
+      z-index: 12;
+      background: var(--paper);
+      border-radius: 12px 12px 24px 24px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    :root[data-clean="true"] .settings-drawer {
+      border-radius: 16px;
+      border: 1.5px solid var(--ink-muted);
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-title {
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      position: relative;
+      height: 27px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    :root[data-clean="true"] .preset-chip {
+      border: 1px solid var(--ink-muted);
+    }
+
+    .preset-chip.is-selected {
+      background: var(--ink);
+      color: var(--on-accent);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.70rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .field-input {
+      height: 34px;
+      width: 100%;
+      padding: 0 8px;
+      border: 1.5px solid var(--ink-muted);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .toggles-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .settings-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-shell">
+    <main class="shelf-card" id="shelf-card" data-chalk-frame="card" aria-label="Temporizador Pomodoro">
+      <canvas id="chalk-canvas" class="chalk-canvas" aria-hidden="true"></canvas>
+
+      <div class="card-inner drag-zone" id="card-inner">
+        <header class="top-bar drag-zone">
+          <div class="top-left-tools">
+            <button type="button" id="sound-toggle-btn" class="icon-btn" aria-label="Sonido" title="Sonido activado">
+              <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              </svg>
+              <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="22" y1="9" x2="16" y2="15"></line>
+                <line x1="16" y1="9" x2="22" y2="15"></line>
+              </svg>
+            </button>
+            <button type="button" id="pin-toggle-btn" class="icon-btn native-only is-active" aria-label="Siempre encima" title="Siempre encima">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 17v5"></path>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4H7v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path>
+              </svg>
+            </button>
+            <button type="button" id="mode-toggle-btn" class="icon-btn" aria-label="Minimizar a mini-widget" title="Mini-widget">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 14 10 14 10 20"></polyline>
+                <polyline points="20 10 14 10 14 4"></polyline>
+                <line x1="14" y1="10" x2="21" y2="3"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+            <button type="button" id="settings-open-btn" class="icon-btn" aria-label="Ajustes" title="Ajustar tiempos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" id="hover-close-btn" class="hover-close-btn" aria-label="Cerrar widget" title="Ocultar en bandeja">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+
+        <div class="cat-stage">
+          <button type="button" id="cat-pet-btn" class="cat-btn" aria-label="Gatito">
+            <canvas id="cat-canvas" class="cat-art" width="416" height="332" role="img" aria-label="Gatito negro dibujado a línea fina"></canvas>
+          </button>
+        </div>
+
+        <div class="center-stack drag-zone">
+          <button type="button" id="clock-btn" class="clock-btn" title="Cambiar minutos" aria-label="Temporizador, pulsar para ajustar minutos">
+            <span id="timer-digits">25:00</span>
+          </button>
+
+          <div class="cycle-dots" id="cycle-dots" aria-label="Ciclos de la sesión"></div>
+          <div class="dashed-rule-wrap" id="dashed-rule-wrap" aria-hidden="true"></div>
+
+          <div class="cta-row">
+            <button type="button" id="pomo-start-btn" class="pill-cta" data-chalk-frame="pill-solid">
+              <span id="pomo-start-label">empezar</span>
+            </button>
+
+            <button type="button" id="pomo-skip-btn" class="pill-icon-btn" data-chalk-frame="pill" aria-label="Pasar al descanso" title="Pasar al descanso">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+
+            <button type="button" id="pomo-flow-btn" class="pill-icon-btn" data-chalk-frame="pill" aria-label="Modo Flow (en llamas)" title="Entrar en modo Flow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2c.6 3.2-1.5 5.2-1.5 7.4 0 1.4 1.1 2.4 2.3 2.4 1.6 0 2.7-1.4 2.7-3.3 2.2 1.8 3.5 4.4 3.5 7.1A7 7 0 0 1 5 15.6c0-4.2 3.1-7.4 7-13.6z"></path>
+              </svg>
+            </button>
+
+            <button type="button" id="pomo-reset-btn" class="pill-icon-btn" data-chalk-frame="pill" aria-label="Reiniciar temporizador" title="Reiniciar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <footer class="tokens-row drag-zone">
+          <div class="token-group" role="group" aria-label="Estilo" data-chalk-frame="token">
+            <button type="button" class="token-btn" id="tok-paper" aria-pressed="true">
+              <span class="token-swatch" aria-hidden="true"></span>
+              <span>papel</span>
+            </button>
+            <button type="button" class="token-btn" id="tok-clean" aria-pressed="false">
+              <span class="token-swatch token-swatch-clean" aria-hidden="true"></span>
+              <span>simple</span>
+            </button>
+          </div>
+
+          <div class="token-group" role="group" aria-label="Apariencia" data-chalk-frame="token">
+            <button type="button" class="token-btn" id="tok-light" aria-label="Modo claro" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+              </svg>
+            </button>
+            <button type="button" class="token-btn" id="tok-dark" aria-label="Modo oscuro" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 13.3A8.4 8.4 0 0 1 10.7 3.5a8.4 8.4 0 1 0 9.8 9.8z"></path>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <form id="settings-drawer" class="settings-drawer" data-chalk-frame="drawer" hidden aria-label="Ajustar temporizador">
+        <div class="settings-head">
+          <h2 class="settings-title">Ajustes del temporizador</h2>
+          <button type="button" id="settings-close-btn" class="icon-btn" aria-label="Cerrar ajustes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Duración rápida">
+          <button type="button" class="preset-chip" data-preset-focus="15" data-chalk-frame="token">15m</button>
+          <button type="button" class="preset-chip" data-preset-focus="25" data-chalk-frame="token">25m</button>
+          <button type="button" class="preset-chip" data-preset-focus="45" data-chalk-frame="token">45m</button>
+          <button type="button" class="preset-chip" data-preset-focus="50" data-chalk-frame="token">50m</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field-group">
+            <label class="field-label" for="input-focus-mins">Enfoque</label>
+            <input id="input-focus-mins" class="field-input" type="number" min="1" max="180" step="1" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-rest-mins">Descanso</label>
+            <input id="input-rest-mins" class="field-input" type="number" min="1" max="60" step="1" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-long-mins">Largo (4)</label>
+            <input id="input-long-mins" class="field-input" type="number" min="1" max="90" step="1" required>
+          </div>
+        </div>
+
+        <div class="toggles-stack">
+          <label class="check-row">
+            <input id="input-auto-flow" type="checkbox">
+            <span>Entrar en Flow (en llamas) al terminar enfoque</span>
+          </label>
+          <label class="check-row">
+            <input id="input-auto-mini" type="checkbox">
+            <span>Pasar a mini-widget al empezar</span>
+          </label>
+        </div>
+
+        <div class="settings-foot">
+          <button type="button" id="settings-cancel-btn" class="pill-secondary" data-chalk-frame="pill">cancelar</button>
+          <button type="submit" class="pill-cta" style="flex:0 0 auto; min-height:36px; padding:7px 18px; font-size:0.84rem;" data-chalk-frame="pill-solid">aplicar</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ---------------------------------------------------------------------
+      // Referencias DOM cacheadas una sola vez al arrancar (0 queries en bucle)
+      // ---------------------------------------------------------------------
+      const rootEl = document.documentElement;
+      const bodyEl = document.body;
+      const shelfCardEl = document.getElementById("shelf-card");
+      const chalkCanvasEl = document.getElementById("chalk-canvas");
+      const chalkCtx = chalkCanvasEl.getContext("2d", { alpha: true });
+      const catCanvasEl = document.getElementById("cat-canvas");
+      const catCtx = catCanvasEl.getContext("2d", { alpha: true });
+
+      const timerDigitsEl = document.getElementById("timer-digits");
+      const timerTextNode = document.createTextNode("25:00");
+      timerDigitsEl.textContent = "";
+      timerDigitsEl.appendChild(timerTextNode);
+
+      const startBtnEl = document.getElementById("pomo-start-btn");
+      const startLabelEl = document.getElementById("pomo-start-label");
+      const skipBtnEl = document.getElementById("pomo-skip-btn");
+      const flowBtnEl = document.getElementById("pomo-flow-btn");
+      const resetBtnEl = document.getElementById("pomo-reset-btn");
+      const catPetBtnEl = document.getElementById("cat-pet-btn");
+      const clockBtnEl = document.getElementById("clock-btn");
+      const cycleDotsEl = document.getElementById("cycle-dots");
+      const dashedRuleEl = document.getElementById("dashed-rule-wrap");
+
+      const tokPaperEl = document.getElementById("tok-paper");
+      const tokCleanEl = document.getElementById("tok-clean");
+      const tokLightEl = document.getElementById("tok-light");
+      const tokDarkEl = document.getElementById("tok-dark");
+      const soundBtnEl = document.getElementById("sound-toggle-btn");
+      const soundOnEl = document.getElementById("sound-icon-on");
+      const soundOffEl = document.getElementById("sound-icon-off");
+      const pinBtnEl = document.getElementById("pin-toggle-btn");
+      const modeBtnEl = document.getElementById("mode-toggle-btn");
+      const closeBtnEl = document.getElementById("hover-close-btn");
+
+      const settingsOpenBtnEl = document.getElementById("settings-open-btn");
+      const settingsCloseBtnEl = document.getElementById("settings-close-btn");
+      const settingsCancelBtnEl = document.getElementById("settings-cancel-btn");
+      const drawerEl = document.getElementById("settings-drawer");
+      const inputFocusEl = document.getElementById("input-focus-mins");
+      const inputRestEl = document.getElementById("input-rest-mins");
+      const inputLongEl = document.getElementById("input-long-mins");
+      const inputAutoFlowEl = document.getElementById("input-auto-flow");
+      const inputAutoMiniEl = document.getElementById("input-auto-mini");
+      const presetChipEls = Array.from(document.querySelectorAll("[data-preset-focus]"));
+      const mainChalkEls = [
+        shelfCardEl,
+        ...Array.from(shelfCardEl.querySelectorAll("[data-chalk-frame]")).filter(
+          el => !drawerEl.contains(el)
+        )
+      ];
+      const drawerChalkEls = [shelfCardEl, drawerEl, ...Array.from(drawerEl.querySelectorAll("[data-chalk-frame]"))];
+
+      // ---------------------------------------------------------------------
+      // Estado en memoria (cero persistencia en disco)
+      // ---------------------------------------------------------------------
+      let focusMinutes = 25;
+      let restMinutes = 5;
+      let longRestMinutes = 15;
+      let autoFlowOnFocusEnd = true;
+      let autoMiniOnStart = true;
+      let soundEnabled = true;
+      let isDark = false;
+      let isClean = false;
+      let isAlwaysOnTop = true;
+      let isMiniMode = false;
+      let isWindowVisible = true;
+
+      let phase = "focus";
+      let timerState = "idle";
+      let completedCycles = 0;
+
+      let focusDurationSeconds = focusMinutes * 60;
+      let focusElapsedSeconds = 0;
+      let focusRemainingSeconds = focusDurationSeconds;
+      let restDurationSeconds = restMinutes * 60;
+      let restRemainingSeconds = restDurationSeconds;
+
+      let timerTimeout = null;
+      let lastTickMs = 0;
+      let autoMiniTimer = null;
+      let alarmCatActive = false;
+      let alarmCatTimer = null;
+      let happyBlinkTimer = null;
+      let happyBlinkForced = false;
+
+      let lastClockText = "25:00";
+      let lastSentTrayPhase = "";
+
+      const IS_NATIVE = Boolean(window.gatitoBridge && window.gatitoBridge.isNative);
+
+      // ---------------------------------------------------------------------
+      // Tiras WebP por escena 2x HiDPI con cache LRU (max 2 bitmaps en GPU, 0 feTurbulence)
+      // ---------------------------------------------------------------------
+      const VARIANT_CELL = {
+        "full-light": { cellW: 416, cellH: 332 },
+        "full-dark":  { cellW: 416, cellH: 332 },
+        "mini-light": { cellW: 188, cellH: 164 },
+        "mini-dark":  { cellW: 188, cellH: 164 }
+      };
+      const SCENE_BLINK = { idle: 6, work: 6, flow: 6, rest: -1, alarm: -1 };
+
+      const spriteBitmaps = new Map();
+      const spritePending = new Map();
+      const MAX_CACHED_STRIPS = 2;
+
+      function currentSceneName() {
+        if (alarmCatActive) return "alarm";
+        if (timerState === "flow") return "flow";
+        if (phase === "rest") return "rest";
+        if (timerState === "running") return "work";
+        return "idle";
+      }
+
+      function currentVariantKey() {
+        return `${isMiniMode ? "mini" : "full"}-${isDark ? "dark" : "light"}`;
+      }
+
+      function currentStripKey() {
+        return `${currentSceneName()}-${currentVariantKey()}`;
+      }
+
+      function evictOldStrips(keepKey) {
+        while (spriteBitmaps.size > MAX_CACHED_STRIPS) {
+          const oldestKey = spriteBitmaps.keys().next().value;
+          if (!oldestKey || oldestKey === keepKey) break;
+          const oldBmp = spriteBitmaps.get(oldestKey);
+          spriteBitmaps.delete(oldestKey);
+          if (oldBmp && typeof oldBmp.close === "function") {
+            try { oldBmp.close(); } catch (_) {}
+          }
+        }
+      }
+
+      function ensureSpriteLoaded(stripKey) {
+        if (spriteBitmaps.has(stripKey)) {
+          const bmp = spriteBitmaps.get(stripKey);
+          spriteBitmaps.delete(stripKey);
+          spriteBitmaps.set(stripKey, bmp);
+          return;
+        }
+        if (spritePending.has(stripKey)) return;
+        const url = `./assets/baked/scenes/${stripKey}.webp`;
+        const img = new Image();
+        img.decoding = "async";
+        const p = new Promise(resolve => {
+          img.onload = async () => {
+            try {
+              const bmp = typeof createImageBitmap === "function" ? await createImageBitmap(img) : img;
+              spriteBitmaps.set(stripKey, bmp);
+              evictOldStrips(stripKey);
+            } catch (_) {
+              spriteBitmaps.set(stripKey, img);
+            }
+            spritePending.delete(stripKey);
+            if (currentStripKey() === stripKey) drawCatFrame();
+            resolve();
+          };
+          img.onerror = () => {
+            spritePending.delete(stripKey);
+            resolve();
+          };
+          img.src = url;
+        });
+        spritePending.set(stripKey, p);
+      }
+
+      let catBufW = 416;
+      let catBufH = 332;
+
+      function drawCatFrame() {
+        const scene = currentSceneName();
+        const vKey = currentVariantKey();
+        const stripKey = `${scene}-${vKey}`;
+        const spec = VARIANT_CELL[vKey];
+        if (catBufW !== spec.cellW || catBufH !== spec.cellH) {
+          catBufW = spec.cellW;
+          catBufH = spec.cellH;
+          catCanvasEl.width = catBufW;
+          catCanvasEl.height = catBufH;
+        }
+        const bmp = spriteBitmaps.get(stripKey);
+        if (!bmp) {
+          ensureSpriteLoaded(stripKey);
+          return;
+        }
+        const blinkIdx = SCENE_BLINK[scene];
+        const blinkNow = blinkIdx >= 0 && (happyBlinkForced || (boilTick % 24) === 0);
+        const frameIdx = blinkNow ? blinkIdx : (boilTick % 6);
+        catCtx.globalCompositeOperation = "copy";
+        catCtx.drawImage(
+          bmp,
+          frameIdx * spec.cellW,
+          0,
+          spec.cellW,
+          spec.cellH,
+          0,
+          0,
+          catBufW,
+          catBufH
+        );
+      }
+
+      // ---------------------------------------------------------------------
+      // Unico Canvas pre-horneado de 4 fotogramas para marcos tiza, divisor y puntitos
+      // ---------------------------------------------------------------------
+      const MASK64 = (1n << 64n) - 1n;
+      class XorShift64 {
+        constructor(seed) {
+          this.state = (((BigInt(seed) & MASK64) * 0x9e3779b97f4a7c15n) & MASK64) | 1n;
+        }
+        next() {
+          let s = this.state;
+          s ^= (s << 13n) & MASK64;
+          s ^= s >> 7n;
+          s ^= (s << 17n) & MASK64;
+          this.state = s;
+          return Number(s % 1000000n) / 1e6;
+        }
+      }
+
+      const DOT_PATHS = [
+        "M 6 1.8 C 8.5 1.7 10.3 3.7 10.1 6.1 C 10.2 8.5 8.2 10.2 5.9 10.1 C 3.5 10.2 1.7 8.2 1.9 5.9 C 1.8 3.5 3.7 1.8 6 1.8 Z",
+        "M 6.3 2.0 C 8.7 2.2 10.1 4.0 9.9 6.3 C 10.0 8.6 8.0 10.3 5.8 9.9 C 3.4 10.0 1.9 8.0 2.1 5.8 C 2.0 3.4 4.0 1.9 6.3 2.0 Z",
+        "M 5.8 2.1 C 8.1 1.8 10.2 3.6 10.1 5.9 C 9.8 8.3 8.5 10.2 6.1 10.1 C 3.8 10.0 1.8 8.5 1.9 6.1 C 2.1 3.7 3.5 2.0 5.8 2.1 Z",
+        "M 6.1 1.9 C 8.6 2.0 10.0 3.5 10.2 6.0 C 10.1 8.4 8.3 10.0 6.0 10.2 C 3.6 10.1 1.9 8.3 1.8 6.0 C 2.0 3.6 3.8 1.9 6.1 1.9 Z"
+      ].map(d => new Path2D(d));
+
+      function buildChalkPath2D(ox, oy, w, h, { top = 14, bottom = 30, inset = 3, calm = 0.56, frameSeed = 0 } = {}) {
+        const rTop = Math.min(top, w / 2 - inset - 1, h / 2 - inset - 1);
+        const rBot = Math.min(bottom, w / 2 - inset - 1, h / 2 - inset - 1);
+        if (rTop < 1 || rBot < 1 || w <= inset * 2 + 4 || h <= inset * 2 + 4) return null;
+
+        const right = w - inset;
+        const bot = h - inset;
+        const pts = [];
+        const push = (x, y) => pts.push({ x, y });
+        const arc = (cx, cy, r, a0, a1) => {
+          for (let i = 1; i <= 10; i += 1) {
+            const a = a0 + ((a1 - a0) * i) / 10;
+            push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          }
+        };
+
+        push(inset + rTop, inset);
+        push(right - rTop, inset);
+        arc(right - rTop, inset + rTop, rTop, -Math.PI / 2, 0);
+        push(right, bot - rBot);
+        arc(right - rBot, bot - rBot, rBot, 0, Math.PI / 2);
+        push(inset + rBot, bot);
+        arc(inset + rBot, bot - rBot, rBot, Math.PI / 2, Math.PI);
+        push(inset, inset + rTop);
+        arc(inset + rTop, inset + rTop, rTop, Math.PI, (3 * Math.PI) / 2);
+
+        let perim = 0;
+        for (let i = 1; i < pts.length; i += 1) {
+          perim += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        }
+
+        const step = Math.min(Math.max(perim / 30, 2.2), 7.5);
+        const amp = Math.min(Math.max(0.0048 * perim, 0.42), 1.42) * calm;
+
+        const sampled = [pts[0]];
+        let acc = 0;
+        for (let i = 1; i < pts.length; i += 1) {
+          let a = pts[i - 1];
+          const b = pts[i];
+          let seg = Math.hypot(b.x - a.x, b.y - a.y);
+          while (seg > 0 && acc + seg >= step) {
+            const ratio = (step - acc) / seg;
+            const p = { x: a.x + (b.x - a.x) * ratio, y: a.y + (b.y - a.y) * ratio };
+            if (p.x === a.x && p.y === a.y) break;
+            sampled.push(p);
+            a = p;
+            seg = Math.hypot(b.x - a.x, b.y - a.y);
+            acc = 0;
+          }
+          acc += seg;
+        }
+        const lastPt = pts[pts.length - 1];
+        const lastSamp = sampled[sampled.length - 1];
+        if (lastSamp.x !== lastPt.x || lastSamp.y !== lastPt.y) sampled.push(lastPt);
+        if (perim > 90 && sampled.length > 4) sampled.push(sampled[1], sampled[2]);
+
+        const seedVal =
+          (((31n * BigInt(Math.trunc(7 * w + frameSeed * 97))) & MASK64) +
+            BigInt(Math.trunc(13 * h + frameSeed * 53))) &
+          MASK64;
+        const prng = new XorShift64(seedVal);
+        const f1 = 0.3 + 0.28 * prng.next();
+        const f2 = 0.85 + 0.55 * prng.next();
+        const p1 = 6.28 * prng.next();
+        const p2 = 6.28 * prng.next();
+        const n = sampled.length;
+
+        const wobbled = new Array(n);
+        for (let idx = 0; idx < n; idx += 1) {
+          const prev = sampled[idx > 0 ? idx - 1 : 0];
+          const next = sampled[idx < n - 1 ? idx + 1 : n - 1];
+          let dx = next.x - prev.x;
+          let dy = next.y - prev.y;
+          const len = Math.max(Math.hypot(dx, dy), 1e-4);
+          dx /= len;
+          dy /= len;
+          const off =
+            amp * (0.65 * Math.sin(idx * f1 + p1) + 0.35 * Math.sin(idx * f2 + p2)) +
+            0.20 * amp * (prng.next() - 0.5);
+          wobbled[idx] = { x: ox + sampled[idx].x - dy * off, y: oy + sampled[idx].y + dx * off };
+        }
+
+        const path = new Path2D();
+        path.moveTo(wobbled[0].x, wobbled[0].y);
+        for (let i = 1; i < n - 1; i += 1) {
+          const mx = (wobbled[i].x + wobbled[i + 1].x) * 0.5;
+          const my = (wobbled[i].y + wobbled[i + 1].y) * 0.5;
+          path.quadraticCurveTo(wobbled[i].x, wobbled[i].y, mx, my);
+        }
+        path.lineTo(wobbled[n - 1].x, wobbled[n - 1].y);
+        return path;
+      }
+
+      function chalkSpecFor(el) {
+        const kind = el.dataset.chalkFrame;
+        if (kind === "card") {
+          return isMiniMode
+            ? { top: 14, bottom: 24, inset: 2.5, calm: 0.72, strokeWidth: 2.2, opacity: 0.96 }
+            : { top: 14, bottom: 30, inset: 3, calm: 0.64, strokeWidth: 2.35, opacity: 0.96 };
+        }
+        if (kind === "drawer") {
+          return { top: 12, bottom: 24, inset: 2, calm: 0.56, strokeWidth: 1.95, opacity: 0.88 };
+        }
+        if (kind === "pill-solid") {
+          return { top: 999, bottom: 999, inset: -2.2, calm: 0.72, strokeWidth: 1.55, opacity: 0.62 };
+        }
+        if (kind === "pill") {
+          return { top: 999, bottom: 999, inset: 1.1, calm: 0.70, strokeWidth: 1.75, opacity: 0.84 };
+        }
+        return { top: 999, bottom: 999, inset: 1.1, calm: 0.70, strokeWidth: 1.55, opacity: 0.58 };
+      }
+
+      const CHALK_BLEED = 6;
+      let chalkMaskImage = null;
+      let chalkFrames = [];
+      let chalkCacheKey = "";
+      let chalkRebuildQueued = false;
+
+      {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          chalkMaskImage = img;
+          chalkCacheKey = "";
+          scheduleChalkRebuild();
+        };
+        img.src = "./assets/baked/chalk-alpha.png";
+      }
+
+      function makeOffscreenCanvas(w, h) {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        return c;
+      }
+
+      function rebuildChalkFrames() {
+        chalkRebuildQueued = false;
+        const cardRect = shelfCardEl.getBoundingClientRect();
+        const cardW = Math.round(cardRect.width);
+        const cardH = Math.round(cardRect.height);
+        if (cardW < 20 || cardH < 20) return;
+
+        const drawerOpen = !drawerEl.hidden;
+        const filledCount = completedCycles % 4;
+        const isFlow = timerState === "flow";
+        const flowBtnHidden = flowBtnEl.hidden;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const nextKey = `${cardW}x${cardH}:${dpr}:${isMiniMode ? 1 : 0}:${isDark ? 1 : 0}:${isClean ? 1 : 0}:${drawerOpen ? 1 : 0}:${filledCount}:${isFlow ? 1 : 0}:${flowBtnHidden ? 1 : 0}:${chalkMaskImage ? 1 : 0}`;
+        if (nextKey === chalkCacheKey) return;
+        chalkCacheKey = nextKey;
+
+        const totalCssW = cardW + CHALK_BLEED * 2;
+        const totalCssH = cardH + CHALK_BLEED * 2;
+        const bufW = Math.round(totalCssW * dpr);
+        const bufH = Math.round(totalCssH * dpr);
+
+        if (chalkCanvasEl.width !== bufW || chalkCanvasEl.height !== bufH) {
+          chalkCanvasEl.width = bufW;
+          chalkCanvasEl.height = bufH;
+        }
+
+        const inkColor = isDark ? "#F4F1E9" : "#161614";
+        const yellowColor = isDark ? "#F7CE3E" : "#F5C836";
+
+        // Recolecta solo los rectangulos visibles una sola vez (0 reflows durante la animacion)
+        const boxes = [];
+        if (!isClean) {
+          const candidates = drawerOpen ? drawerChalkEls : (isMiniMode ? [shelfCardEl] : mainChalkEls);
+          for (let i = 0; i < candidates.length; i += 1) {
+            const el = candidates[i];
+            if (el.hidden) continue;
+            const r = el.getBoundingClientRect();
+            const w = Math.round(r.width);
+            const h = Math.round(r.height);
+            if (w < 12 || h < 12) continue;
+            boxes.push({
+              ox: r.left - cardRect.left + CHALK_BLEED,
+              oy: r.top - cardRect.top + CHALK_BLEED,
+              w,
+              h,
+              spec: chalkSpecFor(el)
+            });
+          }
+        }
+
+        let ruleBox = null;
+        if (!isClean && !isMiniMode && !drawerOpen) {
+          const rr = dashedRuleEl.getBoundingClientRect();
+          if (rr.width > 40) {
+            ruleBox = {
+              ox: rr.left - cardRect.left + CHALK_BLEED,
+              oy: rr.top - cardRect.top + CHALK_BLEED,
+              w: Math.round(rr.width)
+            };
+          }
+        }
+
+        let dotsBox = null;
+        if (!isMiniMode && !drawerOpen) {
+          const dr = cycleDotsEl.getBoundingClientRect();
+          if (dr.width > 20) {
+            dotsBox = {
+              ox: dr.left - cardRect.left + CHALK_BLEED,
+              oy: dr.top - cardRect.top + CHALK_BLEED,
+              w: dr.width,
+              h: dr.height
+            };
+          }
+        }
+
+        chalkFrames = new Array(4);
+        for (let f = 0; f < 4; f += 1) {
+          const off = makeOffscreenCanvas(bufW, bufH);
+          const ctx = off.getContext("2d", { alpha: true });
+          ctx.scale(dpr, dpr);
+
+          // 1. Marcos ChalkFrame + mascara de tiza en 1 sola pasada
+          if (boxes.length > 0) {
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = inkColor;
+            for (let i = 0; i < boxes.length; i += 1) {
+              const b = boxes[i];
+              const p2d = buildChalkPath2D(b.ox, b.oy, b.w, b.h, { ...b.spec, frameSeed: f });
+              if (!p2d) continue;
+              ctx.globalAlpha = b.spec.opacity;
+              ctx.lineWidth = b.spec.strokeWidth;
+              ctx.stroke(p2d);
+            }
+            if (chalkMaskImage) {
+              ctx.globalAlpha = 1;
+              ctx.globalCompositeOperation = "destination-in";
+              ctx.fillStyle = ctx.createPattern(chalkMaskImage, "repeat");
+              ctx.fillRect(0, 0, totalCssW, totalCssH);
+              ctx.globalCompositeOperation = "source-over";
+            }
+          }
+
+          // 2. Linea discontinua temblorosa
+          if (ruleBox) {
+            const prng = new XorShift64(9001 + f * 73);
+            ctx.beginPath();
+            let x = 2;
+            while (x < ruleBox.w - 6) {
+              const len = 7 + prng.next() * 4;
+              const y1 = 5 + (prng.next() - 0.5) * 1.9;
+              const y2 = 5 + (prng.next() - 0.5) * 1.9;
+              ctx.moveTo(ruleBox.ox + x, ruleBox.oy + y1);
+              ctx.lineTo(ruleBox.ox + Math.min(ruleBox.w - 2, x + len), ruleBox.oy + y2);
+              x += len + 5 + prng.next() * 2.5;
+            }
+            ctx.strokeStyle = inkColor;
+            ctx.globalAlpha = 0.34;
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+
+          // 3. 4 puntitos de ciclo temblorosos
+          if (dotsBox) {
+            const dotSize = 10;
+            const gap = 8;
+            const totalDotsW = dotSize * 4 + gap * 3;
+            const startX = dotsBox.ox + (dotsBox.w - totalDotsW) * 0.5;
+            const startY = dotsBox.oy + (dotsBox.h - dotSize) * 0.5;
+            const scale = dotSize / 12;
+
+            for (let i = 0; i < 4; i += 1) {
+              const isFilled = i < filledCount || (isFlow && i === filledCount);
+              const isFlowDot = isFlow && i === filledCount;
+              const p2d = DOT_PATHS[(f + i) & 3];
+              ctx.save();
+              ctx.translate(startX + i * (dotSize + gap), startY);
+              ctx.scale(scale, scale);
+              if (isFilled) {
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = isFlowDot ? yellowColor : inkColor;
+                ctx.fill(p2d);
+              }
+              ctx.globalAlpha = isFilled ? 1 : 0.52;
+              ctx.strokeStyle = inkColor;
+              ctx.lineWidth = 1.55;
+              ctx.lineCap = "round";
+              ctx.stroke(p2d);
+              ctx.restore();
+            }
+          }
+
+          ctx.globalAlpha = 1;
+          chalkFrames[f] = off;
+        }
+
+        drawChalkFrame();
+      }
+
+      function scheduleChalkRebuild() {
+        if (chalkRebuildQueued) return;
+        chalkRebuildQueued = true;
+        window.requestAnimationFrame(rebuildChalkFrames);
+      }
+
+      function drawChalkFrame() {
+        if (!chalkFrames.length) return;
+        const off = chalkFrames[boilTick & 3];
+        if (!off) return;
+        chalkCtx.globalCompositeOperation = "copy";
+        chalkCtx.drawImage(off, 0, 0);
+      }
+
+      // ---------------------------------------------------------------------
+      // Bucle de temblor a 6 fps (165 ms): 0 mutaciones DOM, 0 reflows, se pausa oculto
+      // ---------------------------------------------------------------------
+      let boilTick = 0;
+      let boilInterval = null;
+
+      function stepBoil() {
+        if (!isWindowVisible || document.hidden) return;
+        boilTick += 1;
+        drawCatFrame();
+        drawChalkFrame();
+      }
+
+      function syncBoilLoop() {
+        const shouldRun = isWindowVisible && !document.hidden;
+        if (shouldRun && boilInterval === null) {
+          drawCatFrame();
+          drawChalkFrame();
+          boilInterval = window.setInterval(stepBoil, 165);
+        } else if (!shouldRun && boilInterval !== null) {
+          window.clearInterval(boilInterval);
+          boilInterval = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", syncBoilLoop);
+
+      // ---------------------------------------------------------------------
+      // Sonidos tactiles y alarmas suaves (Web Audio API bajo demanda)
+      // ---------------------------------------------------------------------
+      const PomodoroSound = (() => {
+        let ctx = null;
+
+        function ensureCtx() {
+          if (!soundEnabled) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function playClick(pitch = 290) {
+          const c = ensureCtx();
+          if (!c) return;
+          const t = c.currentTime;
+          const osc = c.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(pitch, t);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, t + 0.024);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+          osc.connect(g).connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.03);
+        }
+
+        function playPurrChirp() {
+          const c = ensureCtx();
+          if (!c) return;
+          const t = c.currentTime;
+          const osc = c.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(310, t);
+          osc.frequency.exponentialRampToValueAtTime(500, t + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(420, t + 0.15);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.06, t + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.17);
+          osc.connect(g).connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        }
+
+        function scheduleTone(c, freq, offset, dur, peak) {
+          const t = c.currentTime + offset;
+          const osc = c.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(peak, t + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+          osc.connect(g).connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        function playAlarm(kind) {
+          const c = ensureCtx();
+          if (!c) return;
+          if (kind === "toFlow") {
+            scheduleTone(c, 523.25, 0.00, 0.36, 0.065);
+            scheduleTone(c, 659.25, 0.09, 0.42, 0.065);
+            scheduleTone(c, 783.99, 0.18, 0.56, 0.060);
+          } else if (kind === "toRest") {
+            scheduleTone(c, 659.25, 0.00, 0.32, 0.065);
+            scheduleTone(c, 523.25, 0.11, 0.36, 0.060);
+            scheduleTone(c, 440.00, 0.22, 0.52, 0.055);
+          } else if (kind === "toWork") {
+            scheduleTone(c, 440.00, 0.00, 0.30, 0.065);
+            scheduleTone(c, 554.37, 0.10, 0.34, 0.065);
+            scheduleTone(c, 659.25, 0.20, 0.48, 0.060);
+          }
+        }
+
+        return { playClick, playPurrChirp, playAlarm };
+      })();
+
+      // ---------------------------------------------------------------------
+      // Maquina de estados con ruta rapida de 1 solo nodo de texto para el reloj
+      // ---------------------------------------------------------------------
+      function formatClock(totalSeconds, showPlus = false) {
+        const safe = totalSeconds > 0 ? Math.floor(totalSeconds) : 0;
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return `${showPlus ? "+" : ""}${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+
+      function currentDisplayClock() {
+        if (timerState === "flow") {
+          return formatClock(focusElapsedSeconds - focusDurationSeconds, true);
+        }
+        if (phase === "rest") {
+          return formatClock(restRemainingSeconds);
+        }
+        return formatClock(focusRemainingSeconds);
+      }
+
+      function updateClockOnly() {
+        const clockText = currentDisplayClock();
+        if (clockText !== lastClockText) {
+          timerTextNode.nodeValue = clockText;
+          lastClockText = clockText;
+        }
+      }
+
+      function triggerAlarmCat(soundKind) {
+        PomodoroSound.playAlarm(soundKind);
+        alarmCatActive = true;
+        window.clearTimeout(alarmCatTimer);
+        syncUI();
+        alarmCatTimer = window.setTimeout(() => {
+          alarmCatActive = false;
+          drawCatFrame();
+        }, 2800);
+      }
+
+      function clearAlarmCat() {
+        if (!alarmCatActive) return;
+        alarmCatActive = false;
+        window.clearTimeout(alarmCatTimer);
+      }
+
+      function syncUI() {
+        updateClockOnly();
+
+        const darkStr = isDark ? "true" : "false";
+        const cleanStr = isClean ? "true" : "false";
+        if (rootEl.dataset.dark !== darkStr) rootEl.dataset.dark = darkStr;
+        if (rootEl.dataset.clean !== cleanStr) rootEl.dataset.clean = cleanStr;
+
+        bodyEl.classList.toggle("state-flow", timerState === "flow");
+        bodyEl.classList.toggle("state-rest", phase === "rest");
+        bodyEl.classList.toggle("is-mini", isMiniMode);
+        bodyEl.classList.toggle("is-native-body", IS_NATIVE);
+
+        let startLabel = "empezar";
+        if (timerState === "flow") startLabel = "descansar";
+        else if (timerState === "running") startLabel = "pausar";
+        else if (timerState === "paused") startLabel = "reanudar";
+        if (startLabelEl.textContent !== startLabel) startLabelEl.textContent = startLabel;
+
+        const toLabel = phase === "rest" ? "Pasar a enfoque" : "Pasar al descanso";
+        if (skipBtnEl.title !== toLabel) {
+          skipBtnEl.title = toLabel;
+          skipBtnEl.setAttribute("aria-label", toLabel);
+        }
+
+        const inFlow = timerState === "flow";
+        flowBtnEl.classList.toggle("is-flow-lit", inFlow);
+        flowBtnEl.hidden = phase === "rest";
+        flowBtnEl.title = inFlow ? "Modo Flow activo (en llamas)" : "Activar modo Flow (en llamas)";
+
+        tokPaperEl.setAttribute("aria-pressed", String(!isClean));
+        tokCleanEl.setAttribute("aria-pressed", String(isClean));
+        tokLightEl.setAttribute("aria-pressed", String(!isDark));
+        tokDarkEl.setAttribute("aria-pressed", String(isDark));
+
+        soundOnEl.hidden = !soundEnabled;
+        soundOffEl.hidden = soundEnabled;
+        soundBtnEl.title = soundEnabled ? "Sonido activado" : "Sonido silenciado";
+
+        pinBtnEl.classList.toggle("is-active", isAlwaysOnTop);
+
+        // Solo envia IPC al proceso principal cuando la fase realmente cambia (0 IPC/s en marcha)
+        if (IS_NATIVE && typeof window.gatitoBridge.updateTrayStatus === "function") {
+          const trayPhase =
+            timerState === "flow"
+              ? "flow"
+              : phase === "rest"
+                ? "rest"
+                : timerState === "paused"
+                  ? "paused"
+                  : timerState === "running"
+                    ? "running"
+                    : "idle";
+          if (trayPhase !== lastSentTrayPhase) {
+            lastSentTrayPhase = trayPhase;
+            window.gatitoBridge.updateTrayStatus(trayPhase, lastClockText).catch(() => {});
+          }
+        }
+
+        ensureSpriteLoaded(currentStripKey());
+        drawCatFrame();
+        scheduleChalkRebuild();
+      }
+
+      // ---------------------------------------------------------------------
+      // Ticker auto-alineado al segundo exacto (1 despertar/s en vez de 4/s)
+      // ---------------------------------------------------------------------
+      function stopTicker() {
+        if (timerTimeout !== null) {
+          window.clearTimeout(timerTimeout);
+          timerTimeout = null;
+        }
+      }
+
+      function scheduleNextTick() {
+        const elapsedMs = Date.now() - lastTickMs;
+        const delay = Math.max(40, 1005 - (elapsedMs % 1000));
+        timerTimeout = window.setTimeout(tickTimer, delay);
+      }
+
+      function ensureTicker() {
+        if (timerTimeout === null) {
+          lastTickMs = Date.now();
+          scheduleNextTick();
+        }
+      }
+
+      function nextRestDurationMinutes() {
+        return completedCycles > 0 && completedCycles % 4 === 0 ? longRestMinutes : restMinutes;
+      }
+
+      function enterRestPhase(fromAlarm = false) {
+        stopTicker();
+        phase = "rest";
+        restDurationSeconds = nextRestDurationMinutes() * 60;
+        restRemainingSeconds = restDurationSeconds;
+        timerState = "running";
+        ensureTicker();
+        if (fromAlarm) triggerAlarmCat("toRest");
+        else syncUI();
+      }
+
+      function enterFocusPhase(autoStart = true, fromAlarm = false) {
+        stopTicker();
+        phase = "focus";
+        focusDurationSeconds = focusMinutes * 60;
+        focusElapsedSeconds = 0;
+        focusRemainingSeconds = focusDurationSeconds;
+        timerState = autoStart ? "running" : "idle";
+        if (autoStart) ensureTicker();
+        if (fromAlarm) triggerAlarmCat("toWork");
+        else syncUI();
+      }
+
+      function enterFlowMode(fromAlarm = false) {
+        phase = "focus";
+        focusElapsedSeconds = Math.max(focusElapsedSeconds, focusDurationSeconds);
+        focusRemainingSeconds = 0;
+        timerState = "flow";
+        ensureTicker();
+        if (fromAlarm) triggerAlarmCat("toFlow");
+        else syncUI();
+      }
+
+      function tickTimer() {
+        timerTimeout = null;
+        const now = Date.now();
+        const delta = Math.floor((now - lastTickMs) / 1000);
+        if (delta > 0) {
+          lastTickMs += delta * 1000;
+
+          if (phase === "focus" && timerState === "running") {
+            focusElapsedSeconds += delta;
+            focusRemainingSeconds = Math.max(0, focusDurationSeconds - focusElapsedSeconds);
+            if (focusRemainingSeconds === 0) {
+              if (autoFlowOnFocusEnd) {
+                enterFlowMode(true);
+              } else {
+                completedCycles += 1;
+                enterRestPhase(true);
+              }
+              return;
+            }
+            updateClockOnly();
+          } else if (timerState === "flow") {
+            focusElapsedSeconds += delta;
+            updateClockOnly();
+          } else if (phase === "rest" && timerState === "running") {
+            restRemainingSeconds = Math.max(0, restRemainingSeconds - delta);
+            if (restRemainingSeconds === 0) {
+              enterFocusPhase(true, true);
+              return;
+            }
+            updateClockOnly();
+          }
+        }
+        if (timerState === "running" || timerState === "flow") {
+          scheduleNextTick();
+        }
+      }
+
+      async function setMiniMode(nextMini) {
+        const target = Boolean(nextMini);
+        if (target) closeSettings();
+        isMiniMode = target;
+        syncUI();
+        if (IS_NATIVE && typeof window.gatitoBridge.setMode === "function") {
+          try {
+            await window.gatitoBridge.setMode(isMiniMode ? "mini" : "full");
+          } catch (_) {}
+        }
+        window.setTimeout(scheduleChalkRebuild, 35);
+      }
+
+      function handlePrimaryAction() {
+        window.clearTimeout(autoMiniTimer);
+        clearAlarmCat();
+        PomodoroSound.playClick(300);
+
+        if (timerState === "flow") {
+          completedCycles += 1;
+          enterRestPhase(false);
+          return;
+        }
+
+        if (timerState === "idle") {
+          timerState = "running";
+          ensureTicker();
+          syncUI();
+          if (autoMiniOnStart && !isMiniMode) {
+            autoMiniTimer = window.setTimeout(() => {
+              if (timerState === "running") setMiniMode(true);
+            }, 520);
+          }
+        } else if (timerState === "running") {
+          stopTicker();
+          timerState = "paused";
+          syncUI();
+        } else if (timerState === "paused") {
+          timerState = "running";
+          ensureTicker();
+          syncUI();
+        }
+      }
+
+      function handleSkipPhase() {
+        window.clearTimeout(autoMiniTimer);
+        clearAlarmCat();
+        PomodoroSound.playClick(260);
+        if (phase === "focus") {
+          if (timerState === "flow") completedCycles += 1;
+          enterRestPhase(false);
+        } else {
+          enterFocusPhase(false, false);
+        }
+      }
+
+      function handleResetCurrent() {
+        window.clearTimeout(autoMiniTimer);
+        clearAlarmCat();
+        stopTicker();
+        PomodoroSound.playClick(220);
+        if (phase === "rest") {
+          restDurationSeconds = restMinutes * 60;
+          restRemainingSeconds = restDurationSeconds;
+        } else {
+          focusDurationSeconds = focusMinutes * 60;
+          focusElapsedSeconds = 0;
+          focusRemainingSeconds = focusDurationSeconds;
+        }
+        timerState = "idle";
+        syncUI();
+      }
+
+      function handleManualFlow() {
+        window.clearTimeout(autoMiniTimer);
+        clearAlarmCat();
+        if (timerState === "flow") {
+          PomodoroSound.playClick(250);
+          completedCycles += 1;
+          enterRestPhase(false);
+        } else {
+          PomodoroSound.playClick(340);
+          enterFlowMode(false);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // Arrastre DPI-seguro con coalescing por frame (evita rafagas IPC 240Hz)
+      // ---------------------------------------------------------------------
+      let dragState = null;
+      let dragRafId = 0;
+
+      shelfCardEl.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        if (!isMiniMode && e.target.closest("button, input, label, .settings-drawer")) return;
+        e.preventDefault();
+        dragState = {
+          startX: e.screenX,
+          startY: e.screenY,
+          moved: false,
+          startedMini: isMiniMode
+        };
+        if (IS_NATIVE && typeof window.gatitoBridge.dragStart === "function") {
+          window.gatitoBridge.dragStart();
+        }
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!dragState) return;
+        if (!dragState.moved) {
+          const dx = e.screenX - dragState.startX;
+          const dy = e.screenY - dragState.startY;
+          if (dx * dx + dy * dy >= 25) {
+            dragState.moved = true;
+          }
+        }
+        if (dragState.moved && IS_NATIVE && !dragRafId) {
+          dragRafId = window.requestAnimationFrame(() => {
+            dragRafId = 0;
+            if (dragState && dragState.moved) {
+              window.gatitoBridge.dragMove();
+            }
+          });
+        }
+      }, { passive: true });
+
+      function finishDrag(triggerMiniClick) {
+        if (!dragState) return;
+        if (dragRafId) {
+          window.cancelAnimationFrame(dragRafId);
+          dragRafId = 0;
+        }
+        const wasDrag = dragState.moved;
+        const wasMini = dragState.startedMini;
+        dragState = null;
+        if (IS_NATIVE && typeof window.gatitoBridge.dragEnd === "function") {
+          window.gatitoBridge.dragEnd();
+        }
+        if (triggerMiniClick && !wasDrag && wasMini && isMiniMode) {
+          PomodoroSound.playClick(320);
+          setMiniMode(false);
+        }
+      }
+
+      window.addEventListener("mouseup", () => finishDrag(true));
+      window.addEventListener("blur", () => finishDrag(false));
+
+      // ---------------------------------------------------------------------
+      // Ajustes inline
+      // ---------------------------------------------------------------------
+      function syncPresetSelection(mins) {
+        for (let i = 0; i < presetChipEls.length; i += 1) {
+          const btn = presetChipEls[i];
+          btn.classList.toggle("is-selected", Number(btn.dataset.presetFocus) === Number(mins));
+        }
+      }
+
+      function openSettings() {
+        if (isMiniMode) setMiniMode(false);
+        inputFocusEl.value = String(focusMinutes);
+        inputRestEl.value = String(restMinutes);
+        inputLongEl.value = String(longRestMinutes);
+        inputAutoFlowEl.checked = autoFlowOnFocusEnd;
+        inputAutoMiniEl.checked = autoMiniOnStart;
+        syncPresetSelection(focusMinutes);
+        drawerEl.hidden = false;
+        scheduleChalkRebuild();
+      }
+
+      function closeSettings() {
+        if (drawerEl.hidden) return;
+        drawerEl.hidden = true;
+        scheduleChalkRebuild();
+      }
+
+      // ---------------------------------------------------------------------
+      // Eventos UI
+      // ---------------------------------------------------------------------
+      startBtnEl.addEventListener("click", handlePrimaryAction);
+      skipBtnEl.addEventListener("click", handleSkipPhase);
+      flowBtnEl.addEventListener("click", handleManualFlow);
+      resetBtnEl.addEventListener("click", handleResetCurrent);
+
+      catPetBtnEl.addEventListener("click", () => {
+        if (isMiniMode) return;
+        if (alarmCatActive) {
+          clearAlarmCat();
+          drawCatFrame();
+          return;
+        }
+        PomodoroSound.playPurrChirp();
+        happyBlinkForced = true;
+        drawCatFrame();
+        window.clearTimeout(happyBlinkTimer);
+        happyBlinkTimer = window.setTimeout(() => {
+          happyBlinkForced = false;
+          drawCatFrame();
+        }, 360);
+      });
+
+      clockBtnEl.addEventListener("click", () => {
+        if (!isMiniMode) openSettings();
+      });
+
+      settingsOpenBtnEl.addEventListener("click", openSettings);
+      settingsCloseBtnEl.addEventListener("click", closeSettings);
+      settingsCancelBtnEl.addEventListener("click", closeSettings);
+      modeBtnEl.addEventListener("click", () => {
+        PomodoroSound.playClick(280);
+        setMiniMode(!isMiniMode);
+      });
+
+      closeBtnEl.addEventListener("click", async () => {
+        PomodoroSound.playClick(230);
+        if (IS_NATIVE && typeof window.gatitoBridge.hideToTray === "function") {
+          try { await window.gatitoBridge.hideToTray(); } catch (_) {}
+        }
+      });
+
+      tokPaperEl.addEventListener("click", () => {
+        if (isClean) {
+          PomodoroSound.playClick(300);
+          isClean = false;
+          syncUI();
+        }
+      });
+
+      tokCleanEl.addEventListener("click", () => {
+        if (!isClean) {
+          PomodoroSound.playClick(270);
+          isClean = true;
+          syncUI();
+        }
+      });
+
+      tokLightEl.addEventListener("click", () => {
+        if (isDark) {
+          PomodoroSound.playClick(320);
+          isDark = false;
+          syncUI();
+        }
+      });
+
+      tokDarkEl.addEventListener("click", () => {
+        if (!isDark) {
+          PomodoroSound.playClick(240);
+          isDark = true;
+          syncUI();
+        }
+      });
+
+      soundBtnEl.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        syncUI();
+        if (soundEnabled) PomodoroSound.playClick(340);
+      });
+
+      pinBtnEl.addEventListener("click", async () => {
+        isAlwaysOnTop = !isAlwaysOnTop;
+        syncUI();
+        if (IS_NATIVE && typeof window.gatitoBridge.setOnTop === "function") {
+          try { await window.gatitoBridge.setOnTop(isAlwaysOnTop); } catch (_) {}
+        }
+      });
+
+      for (let i = 0; i < presetChipEls.length; i += 1) {
+        const btn = presetChipEls[i];
+        btn.addEventListener("click", () => {
+          const val = Number(btn.dataset.presetFocus);
+          inputFocusEl.value = String(val);
+          syncPresetSelection(val);
+        });
+      }
+
+      inputFocusEl.addEventListener("input", e => {
+        syncPresetSelection(Number(e.target.value));
+      });
+
+      drawerEl.addEventListener("submit", e => {
+        e.preventDefault();
+        const f = Number(inputFocusEl.value);
+        const r = Number(inputRestEl.value);
+        const l = Number(inputLongEl.value);
+        if (!Number.isInteger(f) || f < 1 || f > 180) return;
+        if (!Number.isInteger(r) || r < 1 || r > 60) return;
+        if (!Number.isInteger(l) || l < 1 || l > 90) return;
+        focusMinutes = f;
+        restMinutes = r;
+        longRestMinutes = l;
+        autoFlowOnFocusEnd = Boolean(inputAutoFlowEl.checked);
+        autoMiniOnStart = Boolean(inputAutoMiniEl.checked);
+        if (timerState === "idle") {
+          focusDurationSeconds = focusMinutes * 60;
+          focusRemainingSeconds = focusDurationSeconds;
+          restDurationSeconds = restMinutes * 60;
+          restRemainingSeconds = restDurationSeconds;
+        } else if (phase === "focus" && timerState !== "flow") {
+          focusDurationSeconds = focusMinutes * 60;
+          focusRemainingSeconds = Math.max(0, focusDurationSeconds - focusElapsedSeconds);
+        }
+        closeSettings();
+        syncUI();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeSettings();
+        if (
+          e.key === " " &&
+          document.activeElement?.tagName !== "INPUT" &&
+          drawerEl.hidden &&
+          !isMiniMode
+        ) {
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      });
+
+      const resizeObs = new ResizeObserver(scheduleChalkRebuild);
+      resizeObs.observe(shelfCardEl);
+
+      if (IS_NATIVE) {
+        rootEl.classList.add("is-native-widget");
+        window.gatitoBridge.onTrayAction(payload => {
+          if (!payload) return;
+          if (payload.action === "toggle-primary") handlePrimaryAction();
+          else if (payload.action === "skip-phase") handleSkipPhase();
+          else if (payload.action === "set-mode") {
+            isMiniMode = payload.mode === "mini";
+            if (isMiniMode) closeSettings();
+            syncUI();
+          } else if (payload.action === "set-on-top") {
+            isAlwaysOnTop = Boolean(payload.onTop);
+            syncUI();
+          }
+        });
+        if (typeof window.gatitoBridge.onVisibilityChange === "function") {
+          window.gatitoBridge.onVisibilityChange(visible => {
+            isWindowVisible = visible;
+            syncBoilLoop();
+          });
+        }
+      }
+
+      // Arranque inmediato: precarga solo la tira de la escena inicial (~55 KB) y enciende el bucle 6 fps
+      ensureSpriteLoaded(currentStripKey());
+      syncUI();
+      syncBoilLoop();
+      document.fonts?.ready?.then(scheduleChalkRebuild);
+    })();
+  </script>
+</body>
+</html>

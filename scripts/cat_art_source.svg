@@ -1,0 +1,203 @@
+<svg class="cat-art" viewBox="0 0 220 172" role="img" aria-label="Gatito negro dibujado a línea fina">
+              <defs>
+                <!-- 6 fotogramas de temblor vivo para modo completo (scale 3.5) -->
+                <filter id="boil-0" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="3" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-1" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="11" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-2" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="19" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-3" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="29" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-4" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="41" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-5" x="-16%" y="-16%" width="132%" height="132%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" seed="53" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+
+                <!-- 6 fotogramas calibrados para mini-widget (misma amplitud visual de línea en pantalla que en grande, sin sacudir el cuerpo) -->
+                <filter id="boil-mini-0" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="7" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-mini-1" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="17" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-mini-2" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="31" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-mini-3" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="43" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-mini-4" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="59" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="boil-mini-5" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="2" seed="71" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="5.8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+
+                <pattern id="art-chalk-pat" width="64" height="64" patternUnits="userSpaceOnUse">
+                  <image href="./assets/paper/chalk.png" width="64" height="64"/>
+                </pattern>
+                <mask id="art-chalk-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="220">
+                  <rect x="-20" y="-20" width="260" height="220" fill="url(#art-chalk-pat)"/>
+                </mask>
+
+                <!-- Logo exacto del jardín-digital (QuantaCosa: órbita + estrella) solo en línea fina -->
+                <g id="quantacosa-laptop-logo" fill="none" stroke="var(--ink)" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M31.4 33.0 C20.2 37.8 5.2 38.6 2.0 33.0 C-0.8 28.0 10.8 16.4 29.8 8.8 C45.4 2.6 58.6 2.2 61.8 7.2 C64.0 10.6 57.6 18.6 46.0 24.0 C53.4 17.8 57.4 12.2 55.6 9.8 C52.8 6.0 41.8 7.8 29.8 12.6 C14.8 18.6 6.2 27.2 8.8 31.2 C11.0 34.4 21.4 34.6 31.4 33.0 Z"/>
+                  <path d="M43.0 8.4 C43.5 19.6 44.8 23.6 55.2 24.5 C44.8 25.4 43.5 29.8 43.0 42.6 C42.5 29.8 41.2 25.4 30.8 24.5 C41.2 23.6 42.5 19.6 43.0 8.4 Z"/>
+                </g>
+              </defs>
+
+              <g id="boil-stage" filter="url(#boil-0)" mask="url(#art-chalk-mask)">
+                <!-- 1. IDLE / PAUSA: bolita negra con cola que tiembla y parpadeo discreto -->
+                <g class="cat-scene is-visible" id="scene-idle">
+                  <path d="M 56 146 Q 108 150 158 146" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" opacity="0.28"/>
+                  <path id="idle-tail-a" d="M 154 126 C 178 124 188 106 184 84 C 181 68 192 60 201 66" fill="none" stroke="var(--cat-stroke)" stroke-width="5.2" stroke-linecap="round"/>
+                  <path id="idle-tail-b" d="M 154 126 C 176 122 190 104 187 82 C 185 67 196 63 203 70" fill="none" stroke="var(--cat-stroke)" stroke-width="5.2" stroke-linecap="round" style="display:none;"/>
+                  <path d="M 80 138 C 78 148 94 149 96 139" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M 122 139 C 124 149 140 148 138 138" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M 52 114 C 48 86 62 70 73 62 C 77 45 89 41 99 52 C 107 50 115 50 123 52 C 133 41 145 45 149 62 C 162 70 174 88 170 114 C 167 136 145 142 111 142 C 77 142 55 136 52 114 Z" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.6" stroke-linejoin="round"/>
+                  <g id="idle-eyes-open">
+                    <circle cx="93" cy="92" r="11.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.6"/>
+                    <circle cx="129" cy="92" r="11.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.6"/>
+                  </g>
+                  <g id="idle-eyes-blink" style="display:none;">
+                    <path d="M 83 93 Q 93 97 103 92" fill="none" stroke="var(--yellow)" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M 119 92 Q 129 97 139 93" fill="none" stroke="var(--yellow)" stroke-width="3.2" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- 2. ENFOQUE (RUNNING): gatito asomado tras el portátil con logo estrella de jardín-digital (sin pata móvil) -->
+                <g class="cat-scene" id="scene-work">
+                  <path d="M 60 118 C 58 78 72 56 84 44 C 91 36 100 38 106 47 C 115 44 126 44 135 47 C 142 38 152 37 158 46 C 171 63 179 90 177 122 C 175 138 164 145 148 145 L 68 143 Z" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <g id="work-eyes-open">
+                    <circle cx="98" cy="78" r="10.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.5"/>
+                    <circle cx="132" cy="80" r="10.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.5"/>
+                  </g>
+                  <g id="work-eyes-blink" style="display:none;">
+                    <path d="M 89 79 Q 98 83 107 79" fill="none" stroke="var(--yellow)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 123 80 Q 132 84 141 80" fill="none" stroke="var(--yellow)" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <!-- Portátil en línea fina + logo QuantaCosa (jardín-digital) en línea fina -->
+                  <path d="M 40 96 L 142 94 L 151 145 L 51 145 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                  <use href="#quantacosa-laptop-logo" transform="translate(76, 107) scale(0.62)"/>
+                </g>
+
+                <!-- 3. FLOW (EN LLAMAS): mismo gatito estudiando + hoguera original de 3 capas con contorno exterior negro completo -->
+                <g class="cat-scene" id="scene-flow">
+                  <!-- Hoguera en 3 capas (rojo bermellón -> naranja -> dorado): contorno exterior detrás de todos los rellenos para cerrar toda la silueta sin tapar el solape interior -->
+                  <g id="flow-flames-0">
+                    <g fill="none" stroke="var(--ink)" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round">
+                      <path d="M 48 143 C 30 128 21 107 24 88 C 31 96 36 99 41 97 C 31 76 35 50 47 32 C 54 45 62 54 70 56 C 65 34 74 14 88 8 C 90 16 94 20 98 19 C 104 7 113 1 118 1 C 128 13 135 30 135 45 C 143 35 153 23 161 19 C 166 33 168 48 164 60 C 173 51 182 44 189 42 C 195 60 194 84 186 102 C 192 98 198 95 203 93 C 200 116 189 134 172 144 Z"/>
+                      <path d="M 52 143 C 39 127 34 103 40 78 C 47 86 52 88 57 85 C 51 64 59 42 74 30 C 80 41 86 47 92 45 C 98 26 109 14 117 11 C 128 24 134 42 135 56 C 144 46 153 38 161 35 C 167 51 168 68 163 82 C 172 75 180 69 186 67 C 190 88 186 118 170 143 Z"/>
+                      <path d="M 56 143 C 47 125 46 100 54 78 C 60 85 65 85 69 81 C 70 61 84 40 100 30 C 107 39 112 41 117 36 C 124 27 132 25 137 29 C 146 44 150 61 149 77 C 158 70 166 66 172 67 C 178 90 176 122 163 143 Z"/>
+                    </g>
+                    <path d="M 48 143 C 30 128 21 107 24 88 C 31 96 36 99 41 97 C 31 76 35 50 47 32 C 54 45 62 54 70 56 C 65 34 74 14 88 8 C 90 16 94 20 98 19 C 104 7 113 1 118 1 C 128 13 135 30 135 45 C 143 35 153 23 161 19 C 166 33 168 48 164 60 C 173 51 182 44 189 42 C 195 60 194 84 186 102 C 192 98 198 95 203 93 C 200 116 189 134 172 144 Z" fill="var(--flame-red)" stroke="none"/>
+                    <path d="M 52 143 C 39 127 34 103 40 78 C 47 86 52 88 57 85 C 51 64 59 42 74 30 C 80 41 86 47 92 45 C 98 26 109 14 117 11 C 128 24 134 42 135 56 C 144 46 153 38 161 35 C 167 51 168 68 163 82 C 172 75 180 69 186 67 C 190 88 186 118 170 143 Z" fill="var(--flame-orange)" stroke="none"/>
+                    <path d="M 56 143 C 47 125 46 100 54 78 C 60 85 65 85 69 81 C 70 61 84 40 100 30 C 107 39 112 41 117 36 C 124 27 132 25 137 29 C 146 44 150 61 149 77 C 158 70 166 66 172 67 C 178 90 176 122 163 143 Z" fill="var(--flame-gold)" stroke="none"/>
+                  </g>
+
+                  <g id="flow-flames-1" style="display:none;">
+                    <g fill="none" stroke="var(--ink)" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round">
+                      <path d="M 48 143 C 29 127 20 104 26 84 C 32 93 37 96 43 94 C 33 72 38 47 51 30 C 57 43 65 52 72 54 C 68 31 77 12 91 7 C 93 15 97 18 101 17 C 108 5 117 0 122 2 C 131 14 137 31 137 46 C 146 36 156 25 164 22 C 168 36 169 51 165 62 C 175 53 184 47 192 46 C 197 64 194 86 185 104 C 191 100 197 97 202 96 C 199 118 188 135 172 144 Z"/>
+                      <path d="M 52 143 C 39 126 35 100 42 75 C 49 83 54 85 59 82 C 54 61 62 40 77 29 C 83 40 89 45 95 43 C 102 24 112 12 121 12 C 131 25 136 43 137 57 C 147 47 156 40 164 37 C 169 53 169 69 164 83 C 173 76 182 71 188 70 C 191 90 186 119 170 143 Z"/>
+                      <path d="M 56 143 C 47 124 47 98 56 76 C 62 83 67 83 71 79 C 73 59 87 38 103 29 C 110 38 115 40 120 35 C 127 26 135 24 140 29 C 148 44 151 61 150 77 C 159 70 167 67 174 69 C 179 92 176 122 163 143 Z"/>
+                    </g>
+                    <path d="M 48 143 C 29 127 20 104 26 84 C 32 93 37 96 43 94 C 33 72 38 47 51 30 C 57 43 65 52 72 54 C 68 31 77 12 91 7 C 93 15 97 18 101 17 C 108 5 117 0 122 2 C 131 14 137 31 137 46 C 146 36 156 25 164 22 C 168 36 169 51 165 62 C 175 53 184 47 192 46 C 197 64 194 86 185 104 C 191 100 197 97 202 96 C 199 118 188 135 172 144 Z" fill="var(--flame-red)" stroke="none"/>
+                    <path d="M 52 143 C 39 126 35 100 42 75 C 49 83 54 85 59 82 C 54 61 62 40 77 29 C 83 40 89 45 95 43 C 102 24 112 12 121 12 C 131 25 136 43 137 57 C 147 47 156 40 164 37 C 169 53 169 69 164 83 C 173 76 182 71 188 70 C 191 90 186 119 170 143 Z" fill="var(--flame-orange)" stroke="none"/>
+                    <path d="M 56 143 C 47 124 47 98 56 76 C 62 83 67 83 71 79 C 73 59 87 38 103 29 C 110 38 115 40 120 35 C 127 26 135 24 140 29 C 148 44 151 61 150 77 C 159 70 167 67 174 69 C 179 92 176 122 163 143 Z" fill="var(--flame-gold)" stroke="none"/>
+                  </g>
+
+                  <g id="flow-flames-2" style="display:none;">
+                    <g fill="none" stroke="var(--ink)" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round">
+                      <path d="M 48 143 C 31 129 23 109 23 91 C 30 98 35 101 40 98 C 30 78 34 53 44 35 C 52 47 60 55 68 57 C 63 36 71 16 85 10 C 88 18 92 21 96 20 C 102 9 110 2 115 2 C 125 14 132 30 133 45 C 141 34 151 22 158 17 C 164 31 166 46 163 59 C 171 50 180 42 187 40 C 193 58 194 82 187 101 C 193 97 199 94 204 91 C 201 115 189 134 172 144 Z"/>
+                      <path d="M 52 143 C 40 128 34 105 39 81 C 46 88 51 90 56 87 C 50 66 57 45 71 32 C 78 43 84 48 90 46 C 96 28 106 16 114 12 C 126 25 132 43 133 56 C 142 46 151 37 158 33 C 165 49 166 67 162 81 C 170 74 179 67 184 65 C 189 86 186 117 170 143 Z"/>
+                      <path d="M 56 143 C 48 126 46 102 53 80 C 59 87 64 87 68 83 C 69 63 82 42 97 32 C 105 41 110 42 115 37 C 122 28 129 26 135 29 C 144 44 148 61 148 77 C 156 70 164 65 170 66 C 177 89 176 122 163 143 Z"/>
+                    </g>
+                    <path d="M 48 143 C 31 129 23 109 23 91 C 30 98 35 101 40 98 C 30 78 34 53 44 35 C 52 47 60 55 68 57 C 63 36 71 16 85 10 C 88 18 92 21 96 20 C 102 9 110 2 115 2 C 125 14 132 30 133 45 C 141 34 151 22 158 17 C 164 31 166 46 163 59 C 171 50 180 42 187 40 C 193 58 194 82 187 101 C 193 97 199 94 204 91 C 201 115 189 134 172 144 Z" fill="var(--flame-red)" stroke="none"/>
+                    <path d="M 52 143 C 40 128 34 105 39 81 C 46 88 51 90 56 87 C 50 66 57 45 71 32 C 78 43 84 48 90 46 C 96 28 106 16 114 12 C 126 25 132 43 133 56 C 142 46 151 37 158 33 C 165 49 166 67 162 81 C 170 74 179 67 184 65 C 189 86 186 117 170 143 Z" fill="var(--flame-orange)" stroke="none"/>
+                    <path d="M 56 143 C 48 126 46 102 53 80 C 59 87 64 87 68 83 C 69 63 82 42 97 32 C 105 41 110 42 115 37 C 122 28 129 26 135 29 C 144 44 148 61 148 77 C 156 70 164 65 170 66 C 177 89 176 122 163 143 Z" fill="var(--flame-gold)" stroke="none"/>
+                  </g>
+
+                  <!-- Exacto mismo gatito cuqui de estudiar (ojos de anillo amarillo) delante de las llamas -->
+                  <path d="M 60 118 C 58 78 72 56 84 44 C 91 36 100 38 106 47 C 115 44 126 44 135 47 C 142 38 152 37 158 46 C 171 63 179 90 177 122 C 175 138 164 145 148 145 L 68 143 Z" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <g id="flow-eyes-open">
+                    <circle cx="98" cy="78" r="10.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.6"/>
+                    <circle cx="132" cy="80" r="10.5" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.6"/>
+                  </g>
+                  <g id="flow-eyes-blink" style="display:none;">
+                    <path d="M 89 79 Q 98 83 107 79" fill="none" stroke="var(--yellow)" stroke-width="3.1" stroke-linecap="round"/>
+                    <path d="M 123 80 Q 132 84 141 80" fill="none" stroke="var(--yellow)" stroke-width="3.1" stroke-linecap="round"/>
+                  </g>
+                  <!-- Portátil + logo estrella de jardín-digital en línea fina -->
+                  <path d="M 40 96 L 142 94 L 151 145 L 51 145 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                  <use href="#quantacosa-laptop-logo" transform="translate(76, 107) scale(0.62)"/>
+                </g>
+
+                <!-- 4. DESCANSO (REST): SOLAMENTE gatito durmiendo + café humeante + z Z z (sin papel ni bolígrafo) -->
+                <g class="cat-scene" id="scene-rest">
+                  <!-- Línea de escritorio -->
+                  <path d="M 16 128 Q 110 126 204 129" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round"/>
+                  <!-- z Z z dibujadas a mano -->
+                  <g fill="none" stroke="var(--ink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+                    <path d="M 164 68 L 172 68 L 164 76 L 172 76"/>
+                    <path d="M 176 50 L 187 50 L 176 60 L 187 60"/>
+                    <path d="M 192 34 L 201 34 L 192 42 L 201 42"/>
+                  </g>
+                  <!-- Gatito derretido durmiendo -->
+                  <path d="M 48 127 C 54 104 68 90 80 80 C 87 73 96 75 102 83 C 120 81 140 84 156 88 C 167 80 179 82 185 93 C 196 102 200 116 194 128 C 186 134 156 132 124 131 C 88 130 60 132 48 127 Z" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- Ojos ovalados somnolientos -->
+                  <ellipse cx="96" cy="105" rx="13" ry="6.2" transform="rotate(-10 96 105)" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.2"/>
+                  <ellipse cx="154" cy="112" rx="13" ry="6.2" transform="rotate(13 154 112)" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.2"/>
+                  <!-- Pompa blanca de siesta -->
+                  <path d="M 126 108 C 131 112 131 119 127 121 C 123 122 121 117 124 111 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+                  <!-- Taza de café humeante en línea fina -->
+                  <g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <g id="rest-steam-a" opacity="0.68">
+                      <path d="M 38 88 Q 34 80 39 73"/>
+                      <path d="M 47 86 Q 43 78 48 71"/>
+                    </g>
+                    <g id="rest-steam-b" opacity="0.68" style="display:none;">
+                      <path d="M 37 88 Q 42 80 37 72"/>
+                      <path d="M 46 86 Q 51 78 46 70"/>
+                    </g>
+                    <path d="M 27 110 C 19 110 19 124 27 124"/>
+                    <rect x="27" y="101" width="29" height="29" rx="5" fill="var(--paper)"/>
+                    <path d="M 30 107 Q 41 110 53 107" opacity="0.45"/>
+                  </g>
+                </g>
+
+                <!-- 5. ALARMA (SOLAMENTE AL SALTAR LA ALARMA EN CAMBIO DE FASE): gatito asustado arqueado -->
+                <g class="cat-scene" id="scene-alarm">
+                  <path d="M 48 148 Q 112 152 174 148" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" opacity="0.28"/>
+                  <!-- Rayitas de sobresalto amarillas al sonar la alarma -->
+                  <g fill="none" stroke="var(--yellow)" stroke-width="2.8" stroke-linecap="round">
+                    <path d="M 152 56 L 160 40"/>
+                    <path d="M 168 68 L 182 58"/>
+                    <path d="M 172 86 L 188 86"/>
+                    <path d="M 46 66 L 34 54"/>
+                  </g>
+                  <path d="M 56 88 C 52 70 56 56 64 58 C 70 60 68 78 74 82 C 88 54 126 52 144 86 L 154 76 L 156 100 C 162 104 162 110 156 114 L 160 128 C 156 134 144 130 136 122 C 132 134 124 140 118 134 C 112 128 102 122 94 120 C 94 134 88 140 81 134 C 76 128 74 124 72 124 C 68 138 60 142 56 130 C 53 118 56 102 56 88 Z" fill="var(--cat-fill)" stroke="var(--cat-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="119" cy="108" r="9.2" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.4"/>
+                  <circle cx="139" cy="107" r="9.2" fill="var(--cat-fill)" stroke="var(--yellow)" stroke-width="3.4"/>
+                </g>
+              </g>
+            </svg>

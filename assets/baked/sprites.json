@@ -1,0 +1,95 @@
+{
+  "scenes": {
+    "idle": {
+      "boilFrames": 6,
+      "blinkIndex": 6,
+      "totalFrames": 7
+    },
+    "work": {
+      "boilFrames": 6,
+      "blinkIndex": 6,
+      "totalFrames": 7
+    },
+    "flow": {
+      "boilFrames": 6,
+      "blinkIndex": 6,
+      "totalFrames": 7
+    },
+    "rest": {
+      "boilFrames": 6,
+      "blinkIndex": -1,
+      "totalFrames": 6
+    },
+    "alarm": {
+      "boilFrames": 6,
+      "blinkIndex": -1,
+      "totalFrames": 6
+    }
+  },
+  "variants": {
+    "full-light": {
+      "cssW": 208,
+      "cssH": 166,
+      "stageW": 184,
+      "stageH": 142,
+      "bleed": 12,
+      "cellW": 416,
+      "cellH": 332,
+      "files": {
+        "idle": "scenes/idle-full-light.webp",
+        "work": "scenes/work-full-light.webp",
+        "flow": "scenes/flow-full-light.webp",
+        "rest": "scenes/rest-full-light.webp",
+        "alarm": "scenes/alarm-full-light.webp"
+      }
+    },
+    "full-dark": {
+      "cssW": 208,
+      "cssH": 166,
+      "stageW": 184,
+      "stageH": 142,
+      "bleed": 12,
+      "cellW": 416,
+      "cellH": 332,
+      "files": {
+        "idle": "scenes/idle-full-dark.webp",
+        "work": "scenes/work-full-dark.webp",
+        "flow": "scenes/flow-full-dark.webp",
+        "rest": "scenes/rest-full-dark.webp",
+        "alarm": "scenes/alarm-full-dark.webp"
+      }
+    },
+    "mini-light": {
+      "cssW": 94,
+      "cssH": 82,
+      "stageW": 78,
+      "stageH": 66,
+      "bleed": 8,
+      "cellW": 188,
+      "cellH": 164,
+      "files": {
+        "idle": "scenes/idle-mini-light.webp",
+        "work": "scenes/work-mini-light.webp",
+        "flow": "scenes/flow-mini-light.webp",
+        "rest": "scenes/rest-mini-light.webp",
+        "alarm": "scenes/alarm-mini-light.webp"
+      }
+    },
+    "mini-dark": {
+      "cssW": 94,
+      "cssH": 82,
+      "stageW": 78,
+      "stageH": 66,
+      "bleed": 8,
+      "cellW": 188,
+      "cellH": 164,
+      "files": {
+        "idle": "scenes/idle-mini-dark.webp",
+        "work": "scenes/work-mini-dark.webp",
+        "flow": "scenes/flow-mini-dark.webp",
+        "rest": "scenes/rest-mini-dark.webp",
+        "alarm": "scenes/alarm-mini-dark.webp"
+      }
+    }
+  }
+}

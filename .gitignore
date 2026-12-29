@@ -1,0 +1,8 @@
+node_modules/
+dist/
+benchmarks/
+_baseline_tmp.html
+_bake_stage_tmp.html
+*.log
+.DS_Store
+Thumbs.db
