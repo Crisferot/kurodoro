@@ -2,14 +2,14 @@
  * Hook afterPack de electron-builder:
  * - Elimina paquetes de idioma no usados de Chromium (mantiene es, es-419 y en-US)
  *   para ahorrar ~30 MB y acelerar la instalacion.
- * - En macOS sin certificado de pago, re-firma ad-hoc el bundle final (.app) para que
- *   Apple Silicon (M1/M2/M3/M4) acepte la app al abrirla con clic derecho -> Abrir
- *   en lugar de mostrarla como danada.
+ * - En macOS universal, este hook se ejecuta en x64 temp, arm64 temp y el bundle
+ *   universal final; por eso NO debe firmar aqui (crearia _CodeSignature distinto
+ *   entre x64 y arm64 y romperia @electron/universal). La firma ad-hoc la aplica
+ *   electron-builder (mac.identity: "-") de forma ordenada tras fusionar el binario.
  */
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
 
 const KEEP_PAK = new Set(["es.pak", "es-419.pak", "en-US.pak"]);
 const KEEP_LPROJ = new Set(["es.lproj", "es_419.lproj", "en.lproj", "en_US.lproj", "Base.lproj"]);
@@ -50,11 +50,6 @@ exports.default = async function afterPack(context) {
         }
       }
       console.log(`[afterPack] Eliminados ${removed} .lproj innecesarios en macOS`);
-    }
-
-    if (process.platform === "darwin" && !process.env.CSC_LINK && fs.existsSync(appPath)) {
-      console.log(`[afterPack] Aplicando firma ad-hoc en ${appPath} para Apple Silicon`);
-      execFileSync("codesign", ["--force", "--deep", "--sign", "-", appPath], { stdio: "inherit" });
     }
   }
 };

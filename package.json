@@ -1,6 +1,6 @@
 {
   "name": "kurodoro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Kurodoro - Widget flotante de Pomodoro con gatito negro artesanal",
   "author": "Crisferot",
@@ -75,7 +75,11 @@
     "mac": {
       "icon": "assets/cat-app.icns",
       "category": "public.app-category.productivity",
-      "identity": null,
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "notarize": false,
+      "timestamp": "none",
       "target": [
         {
           "target": "dmg",

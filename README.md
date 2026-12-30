@@ -20,6 +20,17 @@ Los instaladores oficiales se publican automáticamente en [GitHub Releases](htt
 - **Windows Universal (x64 + ARM64)**: `Kurodoro-Windows.exe`
 - **macOS Universal (Apple Silicon e Intel)**: `Kurodoro-macOS-Universal.dmg`
 
+### Primera apertura en Windows y macOS
+
+Al ser un proyecto independiente sin certificado comercial de Microsoft ni Apple:
+
+- **Windows**: si aparece el aviso de SmartScreen, pulsa **Más información** y luego **Ejecutar de todas formas**.
+- **macOS**: arrastra `Kurodoro.app` a **Aplicaciones**. Si el sistema bloquea el primer arranque, abre **Ajustes del Sistema > Privacidad y seguridad** y pulsa **Abrir igualmente**. En macOS Sequoia o posterior, si muestra el aviso de archivo dañado por la cuarentena de descarga, ejecuta una sola vez en **Terminal**:
+
+```bash
+xattr -cr /Applications/Kurodoro.app
+```
+
 ## Desarrollo y compilación local
 
 ```powershell

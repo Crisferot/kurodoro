@@ -105,10 +105,25 @@ function trayIconForPhase(phase) {
   const key = phase === "rest" ? "rest" : "work";
   if (trayIconCache.has(key)) return trayIconCache.get(key);
   const file = key === "rest" ? "cat-rest.png" : "cat-work.png";
-  const targetPx = IS_MAC ? 20 : 32;
-  const img = nativeImage
-    .createFromPath(path.join(ASSETS_DIR, file))
-    .resize({ width: targetPx, height: targetPx, quality: "best" });
+  const source = nativeImage.createFromPath(path.join(ASSETS_DIR, file));
+  let img;
+  if (IS_MAC) {
+    img = nativeImage.createEmpty();
+    img.addRepresentation({
+      scaleFactor: 1,
+      width: 20,
+      height: 20,
+      buffer: source.resize({ width: 20, height: 20, quality: "best" }).toPNG()
+    });
+    img.addRepresentation({
+      scaleFactor: 2,
+      width: 40,
+      height: 40,
+      buffer: source.resize({ width: 40, height: 40, quality: "best" }).toPNG()
+    });
+  } else {
+    img = source.resize({ width: 32, height: 32, quality: "best" });
+  }
   trayIconCache.set(key, img);
   return img;
 }
@@ -389,6 +404,15 @@ app.on("second-instance", () => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (!mainWindow.isVisible()) mainWindow.show();
     mainWindow.focus();
+    rebuildTrayMenu();
+  }
+});
+
+app.on("activate", () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (!mainWindow.isVisible()) mainWindow.show();
+    mainWindow.focus();
+    rebuildTrayMenu();
   }
 });
 
